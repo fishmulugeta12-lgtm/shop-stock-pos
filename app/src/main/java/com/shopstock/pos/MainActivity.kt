@@ -62,8 +62,9 @@ fun PosAppRoot(
                 sales.count { it.syncStatus != SyncStatus.SYNCED.name }
     }
 
+    val emptyCart: Map<String, Int> = emptyMap()
     var selectedTab by remember { mutableIntStateOf(0) }
-    var cart by remember { mutableStateOf>(emptyMap()) }
+    var cart by remember { mutableStateOf(emptyCart) }
     var isOwnerUnlocked by remember { mutableStateOf(false) }
     var showPinDialog by remember { mutableStateOf(false) }
     var isSyncing by remember { mutableStateOf(false) }
@@ -79,7 +80,6 @@ fun PosAppRoot(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Shop Stock POS", fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.width(8.dp))
-                        // Live Sync Status Pill
                         val pillColor = if (pendingCount > 0) AmberWarning else EmeraldGreen
                         Surface(
                             color = pillColor.copy(alpha = 0.16f),
@@ -150,11 +150,11 @@ fun PosAppRoot(
                     onUpdateCart = { itemId, newQty ->
                         cart = if (newQty <= 0) cart - itemId else cart + (itemId to newQty)
                     },
-                    onClearCart = { cart = emptyMap() },
+                    onClearCart = { cart = emptyCart },
                     onCheckout = { soldBy ->
                         scope.launch {
                             val nowEat = InventoryCalculator.nowIsoEat()
-                            cart.forEach { (itemId, qty) ->
+                            for ((itemId, qty) in cart) {
                                 val stockInfo = itemsWithStock.find { it.item.id == itemId }
                                 if (stockInfo != null && qty > 0) {
                                     dao.upsertSale(
@@ -170,7 +170,7 @@ fun PosAppRoot(
                                     )
                                 }
                             }
-                            cart = emptyMap()
+                            cart = emptyCart
                             Toast.makeText(context, "Sale recorded offline!", Toast.LENGTH_SHORT).show()
                         }
                     }
@@ -249,7 +249,6 @@ fun PosAppRoot(
         }
     }
 
-    // Owner PIN Unlock Dialog
     if (showPinDialog) {
         var enteredPin by remember { mutableStateOf("") }
         var pinError by remember { mutableStateOf(false) }
