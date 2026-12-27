@@ -21,7 +21,7 @@ const SHEETS = {
   items: {
     name: 'Items',
     cols: ['id', 'sku', 'name', 'piecesPerCarton', 'normalSellPriceBirr', 'minStockLevel',
-      'openingStockPieces', 'openingCostPerPieceBirr', 'updatedAt', 'isDeleted']
+      'openingStockPieces', 'openingCostPerPieceBirr', 'sortOrder', 'updatedAt', 'isDeleted']
   },
   purchases: {
     name: 'Restocks',
@@ -124,6 +124,7 @@ function upsert_(key, records) {
   });
 
   const toAppend = [];
+  var modifiedExisting = false;
   records.forEach(function (rec) {
     const id = String(rec.id || '');
     if (!id) return;
@@ -132,7 +133,10 @@ function upsert_(key, records) {
     const found = index[id];
     if (found) {
       if (incoming > found.updatedAt) {
-        sheet.getRange(found.row, 1, 1, cols.length).setValues([row]);
+        if (found.row >= 2) {
+          existingRows[found.row - 2] = row;
+          modifiedExisting = true;
+        }
         found.updatedAt = incoming;
       }
     } else {
@@ -142,6 +146,9 @@ function upsert_(key, records) {
     confirmed.push(id);
   });
 
+  if (modifiedExisting && existingRows.length) {
+    sheet.getRange(2, 1, existingRows.length, cols.length).setValues(existingRows);
+  }
   if (toAppend.length) {
     sheet.getRange(sheet.getLastRow() + 1, 1, toAppend.length, cols.length).setValues(toAppend);
   }
