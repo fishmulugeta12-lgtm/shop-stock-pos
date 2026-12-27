@@ -1,0 +1,19 @@
+{
+  "name": "20s Electric",
+  "short_name": "20s Electric",
+  "description": "Offline POS and stock tracker for 20s Electric.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0f766e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
